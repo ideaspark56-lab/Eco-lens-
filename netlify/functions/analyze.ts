@@ -1,25 +1,23 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({});
 
-export async function handler(event: any) {
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Method Not Allowed" })
-    };
+export default async (req: Request) => {
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+      status: 405
+    });
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
+    const body = await req.json().catch(() => ({}));
     const { image, mimeType, description } = body;
 
     if (!image || !mimeType) {
-      return {
-        statusCode: 400,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: "Image and mimeType are required" })
-      };
+      return new Response(
+        JSON.stringify({ error: "Image and mimeType are required" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
@@ -96,11 +94,10 @@ Expected JSON Structure:
       }
     } catch (geminiError: any) {
       console.error("Gemini analyze failed:", geminiError);
-      return {
-        statusCode: 500,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: "EcoLens is currently overwhelmed with requests. Please try again in a moment!" })
-      };
+      return new Response(
+        JSON.stringify({ error: "EcoLens is currently overwhelmed with requests. Please try again in a moment!" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const jsonMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)\s*```/) || jsonStr.match(/([\{\[][\s\S]*[\}\]])/);
@@ -127,17 +124,15 @@ Expected JSON Structure:
       safetyNotes: Array.isArray(result.safetyNotes) ? result.safetyNotes : []
     };
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(safeResult)
-    };
+    return new Response(JSON.stringify(safeResult), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
   } catch (error: any) {
     console.error("Handler Error:", error);
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: error.message || "Failed to analyze image" })
-    };
+    return new Response(
+      JSON.stringify({ error: error.message || "Failed to analyze image" }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
-}
+};
