@@ -1,25 +1,23 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({});
 
-export async function handler(event: any) {
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: "Method Not Allowed" })
-    };
+export default async (req: Request) => {
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+      status: 405
+    });
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
+    const body = await req.json().catch(() => ({}));
     const { messages, context } = body;
 
     if (!Array.isArray(messages) || messages.length === 0) {
-      return {
-        statusCode: 400,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: "Messages array is required" })
-      };
+      return new Response(
+        JSON.stringify({ error: "Messages array is required" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     let systemInstruction = "You are EcoLens, a friendly and helpful environmental assistant. Help the user understand how to recycle, reuse, or dispose of items. Keep answers brief, practical, and positive. Never invent exact scientific numbers for carbon savings without a disclaimer.";
@@ -43,25 +41,22 @@ export async function handler(event: any) {
         }
       });
 
-      return {
-        statusCode: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: response.text || "I'm having trouble thinking right now. Please try again." })
-      };
+      return new Response(
+        JSON.stringify({ text: response.text || "I'm having trouble thinking right now. Please try again." }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
     } catch (geminiError) {
       console.error("Gemini failed:", geminiError);
-      return {
-        statusCode: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: "EcoLens is currently overwhelmed with requests. Please try again in a moment!" })
-      };
+      return new Response(
+        JSON.stringify({ text: "EcoLens is currently overwhelmed with requests. Please try again in a moment!" }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
     }
   } catch (error: any) {
     console.error("Chat API Error:", error);
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: error.message || "Failed to generate chat response" })
-    };
+    return new Response(
+      JSON.stringify({ error: error.message || "Failed to generate chat response" }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
-}
+};
