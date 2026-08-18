@@ -1,0 +1,50 @@
+{
+  "projectInfo": {
+    "name": "ecolens",
+    "description": "Environmental AI scanner and assistant"
+  },
+  "collections": [
+    {
+      "name": "users",
+      "description": "User profiles and stats",
+      "fields": [
+        { "name": "uid", "type": "string", "description": "Auth UID" },
+        { "name": "email", "type": "string", "description": "User email" },
+        { "name": "xp", "type": "number", "description": "User experience points" },
+        { "name": "level", "type": "number", "description": "User level" },
+        { "name": "itemsScanned", "type": "number", "description": "Total items scanned" },
+        { "name": "betterActions", "type": "number", "description": "Total sustainable actions taken" },
+        { "name": "itemsReused", "type": "number", "description": "Total items reused" },
+        { "name": "itemsRecycled", "type": "number", "description": "Total items recycled" }
+      ]
+    },
+    {
+      "name": "scans",
+      "description": "User scanned items",
+      "fields": [
+        { "name": "id", "type": "string", "description": "Scan ID" },
+        { "name": "userId", "type": "string", "description": "ID of the user who scanned" },
+        { "name": "date", "type": "timestamp", "description": "When it was scanned" },
+        { "name": "imageUrl", "type": "string", "description": "URL or base64 of the image" },
+        { "name": "object", "type": "string", "description": "Identified object" },
+        { "name": "material", "type": "string", "description": "Material" },
+        { "name": "category", "type": "string", "description": "Category" },
+        { "name": "confidence", "type": "number", "description": "AI confidence" },
+        { "name": "environmentalConcern", "type": "string", "description": "Concern details" },
+        { "name": "bestAction", "type": "map", "description": "Best action recommendation" },
+        { "name": "completedAction", "type": "string", "description": "Action the user actually completed" },
+        { "name": "userDescription", "type": "string", "description": "User's manual description of the item" }
+      ]
+    },
+    {
+      "name": "chat_history",
+      "description": "Chatbot history for a user",
+      "fields": [
+        { "name": "userId", "type": "string", "description": "User ID" },
+        { "name": "timestamp", "type": "timestamp", "description": "Message time" },
+        { "name": "role", "type": "string", "description": "user or model" },
+        { "name": "content", "type": "string", "description": "Message content" }
+      ]
+    }
+  ]
+}
